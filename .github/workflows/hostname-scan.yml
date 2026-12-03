@@ -1,0 +1,50 @@
+# Managed by temper (pulseengine/temper). Edits are overwritten on sync;
+# per-repo exceptions go in .github/hostname-scan-allow.txt instead.
+#
+# The job name `hostname-scan` is a required status check. It must run on
+# merge_group too, and must never get a `paths` filter: a required check that
+# does not report hangs the PR / queue entry.
+name: hostname-scan
+
+on:
+  pull_request:
+  merge_group:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hostname-scan-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  hostname-scan:
+    name: hostname-scan
+    # Fail-closed fork guard: only a PR whose head is this repository (or a
+    # non-PR event) reaches the self-hosted runner; a fork, or a deleted
+    # fork whose head repo is null, gets a hosted runner.
+    runs-on: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON('["self-hosted","linux","x64","light"]') || 'ubuntu-24.04' }}
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      # Without the denylist the scan checks only its built-in shapes
+      # (.local, .ts.net, private ranges) and passes named private hosts.
+      # Fail instead of passing. Fork PRs and Dependabot runs get no Actions
+      # secrets, so they skip this; the merge_group and push runs enforce it.
+      - name: Denylist present
+        if: github.actor != 'dependabot[bot]' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+        env:
+          DENYLIST: ${{ secrets.HOSTNAME_SCAN_DENYLIST }}
+        run: |
+          if [ -z "${DENYLIST//[[:space:]]/}" ]; then
+            echo "::error::HOSTNAME_SCAN_DENYLIST is empty or not visible to this repo; the org secret must list this repo"
+            exit 1
+          fi
+      - uses: pulseengine/temper/.github/actions/hostname-scan@8b93a3eb0b420630b5be75d853027cd396a2b3a8
+        with:
+          denylist: ${{ secrets.HOSTNAME_SCAN_DENYLIST }}
