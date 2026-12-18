@@ -62,7 +62,8 @@ artifacts:
       Fetches Mathlib4 pre-built oleans via lake, consolidates them into
       a single lib/ directory, and exposes them as a lean_prebuilt_library.
       Validates olean completeness after consolidation. Uses pinned git
-      revision for reproducibility.
+      revision for reproducibility. Retries the mathlib4 fetch after a failed
+      connection, up to 4 attempts; a missing revision fails at once.
     fields:
       phase: phase-1
     links:

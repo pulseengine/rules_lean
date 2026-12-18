@@ -1,0 +1,11 @@
+module(name = "test_mathlib_fetch_retry", version = "0.0.0")
+
+bazel_dep(name = "rules_lean", version = "0.1.0")
+local_path_override(
+    module_name = "rules_lean",
+    path = "../..",
+)
+
+probe = use_repo_rule("//:probe.bzl", "fetch_probe")
+
+probe(name = "probe")
