@@ -129,6 +129,8 @@ jobs:
             echo "ERROR: hit the cryptic Elan path instead of the actionable error"; exit 1
           fi
           echo "PASS: version skew rejected with actionable message"
+      - name: Verify the mathlib fetch retries a failed connection, not a missing revision
+        run: tests/mathlib_fetch_retry/run.sh
 
   test-platform-downloads:
     name: Verify all platform downloads (CC-005)
