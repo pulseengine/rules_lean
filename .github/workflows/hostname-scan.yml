@@ -46,6 +46,6 @@ jobs:
             echo "::error::HOSTNAME_SCAN_DENYLIST is empty or not visible to this repo; the org secret must list this repo"
             exit 1
           fi
-      - uses: pulseengine/temper/.github/actions/hostname-scan@a3509785ebef2309666809b8ee28ad3e8369ed42
+      - uses: pulseengine/temper/.github/actions/hostname-scan@6f922c9db9c0b970fdf1fde100475d804dd2b8c1
         with:
           denylist: ${{ secrets.HOSTNAME_SCAN_DENYLIST }}
